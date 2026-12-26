@@ -31,14 +31,14 @@ It never asks for an export when a connector can supply the data.
 
 ```bash
 # Claude Code, as a plugin
-/plugin marketplace add metric-agents/metric-audit
+/plugin marketplace add Chief-AI-App/metric-audit
 /plugin install metric-audit@metric-audit
 
 # Claude Code, as a plain skill
-git clone https://github.com/metric-agents/metric-audit ~/.claude/skills/metric-audit
+git clone https://github.com/Chief-AI-App/metric-audit ~/.claude/skills/metric-audit
 
 # Codex, Cursor, and other agents that support the skills CLI
-npx skills add metric-agents/metric-audit
+npx skills add Chief-AI-App/metric-audit
 ```
 
 Start a new session after installing.
