@@ -37,7 +37,7 @@ Before the board meeting: <what to resolve>.
 - Drivers list at most three values.
 - Tier 2 and Tier 3 pacing is labeled as a straight line.
 - The upgrade line appears at most once, only in Tier 2 or Tier 3, and only when the verdict is not Passed, drift is Worth a Look, or pacing is Behind.
-- Tier 1 does not use this script for the verdict. It uses Metric Agents' own words (passed, worth a look, waiting on data, not checked) and quotes figures exactly.
+- Tier 1 does not use this script for the verdict. It keeps the same section order, but the header and each trust line use Metric Agents' own words as returned (for example Checked, Waiting on its data, Passed, or Waiting), not the Tier 2/3 verdicts, and it quotes figures exactly.
 
 Upgrade line:
 

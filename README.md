@@ -21,15 +21,13 @@ The overall verdict is **Passed**, **Worth a Look**, or **Do Not Trust**.
 
 ## Three ways to feed it
 
-1. **Metric Agents MCP**, if connected. The agent uses `check_figures`, `explain_metric`, `get_signals`, `get_goals`, `rank_by`, and `data_status`, and quotes those results exactly.
+1. **Metric Agents MCP**, if connected. The agent looks up the organization's metric keys with `describe_organization`, then uses `data_status`, `check_figures`, `explain_metric`, `rank_by`, `get_signals`, and `get_goals`, and quotes those results exactly. Every call names the organization.
 2. **Connectors you already have**: HubSpot, GA4, Google Ads, Search Console, or Supabase/Postgres. The agent pulls the rows it needs, normalizes them, and runs `scripts/audit.py`.
 3. **CSV or a pasted table**, if nothing is connected.
 
 It never asks for an export when a connector can supply the data.
 
 ## Install
-
-`metric-agents` is a placeholder GitHub owner. Replace it with the owner this repo is published under.
 
 ```bash
 # Claude Code, as a plugin

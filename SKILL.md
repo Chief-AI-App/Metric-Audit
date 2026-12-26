@@ -28,15 +28,18 @@ Pick the highest tier that is available. Never ask the user to export data when 
 
 Use this when the Metric Agents MCP server is connected.
 
-1. Call `data_status` first. Note how far each source has loaded, stale or failed syncs, and figures still waiting on data. A figure waiting on data is unknown, not zero.
-2. Call `check_figures` for each headline figure: its definition, what a zero in it means, and one verdict line per check.
-3. Call `explain_metric` for the definition and the first look at why a figure changed.
-4. Call `rank_by` for the driver breakdown (campaign, channel, search page, or deal owner), with compare-to-usual.
-5. Call `get_signals` for what the nightly check found out of character: a jump in the last 7 days, a drift over four weeks, a fall to almost nothing, or a one-day jump away from that weekday's usual.
-6. Call `get_goals` for goal pacing.
+Every Metric Agents tool takes a required `organization` argument (the organization's name or id). If the connected account can read more than one organization and the user has not said which one, ask before calling any tool. Pass the same organization on every call.
+
+1. Call `describe_organization` to get the organization's metric keys and the dimension ids its figures can be divided by. `check_figures`, `explain_metric`, and `rank_by` need a metric key from that list, and `rank_by` needs a `by` value from it (`site`, or a dimension id). Match the user's wording to a key from the list; do not guess a key. If the user named no metric, pick the headline metrics the question is about from that list. Use `get_metrics` when you need a figure and its comparison for one or more of those keys.
+2. Call `data_status`. Note how far each source has loaded, stale or failed syncs, and figures still waiting on data. A figure waiting on data is unknown, not zero. If it lists something the account cannot know yet, say so in its words; that is not a zero and not a gap.
+3. Call `check_figures` for each headline figure: its definition, what a zero in it means, and one verdict line per check.
+4. Call `explain_metric` for the definition and the first look at why a figure changed.
+5. Call `rank_by` for the driver breakdown (campaign, channel, search page, deal owner, or site), with compare-to-usual. A metric can only be divided by a dimension its figures are kept for; if the tool says it cannot be divided by the one you chose, use another dimension from `describe_organization` or rank by `site`. Rows come back in order of their figure, not of how far each moved, so read each row's change.
+6. Call `get_signals` for what the nightly check found out of character: a jump in the last 7 days, a drift over four weeks, a fall to almost nothing, or a one-day jump away from that weekday's usual. Only the entries in `signals` are being watched now; `recentlySettled` is history, not a current problem, except an entry marked worth a look. If nothing is unusual, say so only of what `lastNight` says was looked at, in its own words. A figure the check does not read, or one waiting on its data, is not in line with its usual.
+7. Call `get_goals` for goal pacing. If the account has set no goals, say so; do not invent one.
 
 Tier 1 rules:
-- Say each verdict in the words the tool returned (passed, worth a look, waiting on data, not checked).
+- Say each verdict in the words the tool returned. `check_figures` returns an overall verdict (for example Checked, or Waiting on its data) and one result per check (for example Passed, or Waiting). Do not translate these into the Tier 2/3 verdicts Passed, Worth a Look, or Do Not Trust.
 - Quote every figure exactly, with its dates and what it counts. Never round, recompute, or estimate one.
 - Do not run `scripts/audit.py` to second-guess Tier 1. Metric Agents' own results are the verdict.
 - Tier 1 pacing follows Metric Agents' own method (busy and quiet weeks), not the straight line used in Tiers 2 and 3. Say which was used if you mention the method.
@@ -104,7 +107,7 @@ Driver, drift, and pacing findings are reported in their own sections. They do n
 
 ## Fixed output
 
-Always return these sections in this order. The template and wording rules are in `references/output.md`.
+In Tiers 2 and 3, always return these sections in this order. The template and wording rules are in `references/output.md`. In Tier 1, use the same section order, but put Metric Agents' own verdict words in the header and in each trust line, and quote its figures exactly.
 
 1. `METRIC AUDIT: <Passed | Worth a Look | Do Not Trust>`
 2. Period, comparison period, sources, and tier.
