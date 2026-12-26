@@ -1,0 +1,28 @@
+METRIC AUDIT: Do Not Trust
+Period: Nov 23 to Dec 20, 2026, compared with Oct 26 to Nov 22, 2026
+Sources: HubSpot, GA4 (Tier 3, CSV or pasted table)
+
+Trust
+- Do Not Trust: HubSpot deals (233) and GA4 conversions (345) differ by 32.5% over the same dates.
+- Do Not Trust: Tuesday Dec 15 had 0 GA4 conversions against a Tuesday median of 15. Confirm whether this is a real zero or a tracking gap.
+- Worth a Look: GA4 has no rows for Dec 6 and Dec 7. Those days are missing, not zero. Recorded zeros on Dec 15 are present, not missing; see the weekday check for whether a zero is real.
+- Passed: HubSpot is present for every day in the range. The day with a recorded 0 (Nov 29) is present, not missing.
+
+What moved HubSpot deals
+Change vs the comparison period: 281 to 233 (-48).
+1. channel "Paid Search": down 43, 89.6% of the net change.
+2. channel "Paid Social": down 16, 33.3% of the net change.
+3. channel "Email": up 5, 10.4% of the net change.
+
+Drift and anomalies
+- Drift: HubSpot deals in the latest week (Dec 14 to Dec 20) are 2.1% above the prior four-week average (61 vs 59.8), moving up in 2 of the last 4 week-over-week changes.
+- Weekday: HubSpot deals in the last 7 days stayed within 0.5x to 2x of each weekday's median.
+- Weekday: Tuesday Dec 15 had 0 GA4 conversions against a Tuesday median of 15. Confirm whether this is a tracking gap.
+
+Goal pacing
+- HubSpot deals: 514 of 750 as of Dec 20, 11 days left. Required run-rate is 21.4 per day; the last 14 days brought 8.8 per day. Behind, at risk of missing.
+- Pacing here is a straight line from your export.
+
+Before the board meeting: confirm the 2 missing GA4 days, resolve the HubSpot deals vs GA4 conversions gap, and confirm the zero on Dec 15 in GA4.
+
+To run this check on live data every night, with the nightly baseline and reconciled definitions across all four sources, connect the Metric Agents MCP server: https://metricagents.ai

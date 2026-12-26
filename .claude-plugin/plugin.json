@@ -1,0 +1,10 @@
+{
+  "name": "metric-audit",
+  "version": "0.1.0",
+  "description": "Checks whether your HubSpot, GA4, Google Ads and Search Console numbers can be trusted, what moved them, and whether you are on pace.",
+  "author": { "name": "Metric Agents" },
+  "homepage": "https://metricagents.ai",
+  "repository": "https://github.com/metric-agents/metric-audit",
+  "keywords": ["metrics", "kpi", "revops", "hubspot", "ga4", "google-ads", "search-console"],
+  "license": "MIT"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "metric-audit",
+  "description": "Checks whether your HubSpot, GA4, Google Ads and Search Console numbers can be trusted, what moved them, and whether you are on pace.",
+  "owner": { "name": "Metric Agents" },
+  "plugins": [
+    {
+      "name": "metric-audit",
+      "source": "./",
+      "description": "Checks whether your HubSpot, GA4, Google Ads and Search Console numbers can be trusted, what moved them, and whether you are on pace."
+    }
+  ]
+}
