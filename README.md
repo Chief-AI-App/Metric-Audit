@@ -27,6 +27,17 @@ The overall verdict is **Passed**, **Worth a Look**, or **Do Not Trust**.
 
 It never asks for an export when a connector can supply the data.
 
+## Task router
+
+| The user asks | Tier 1 (Metric Agents MCP) | Tiers 2 and 3 (`scripts/audit.py`) |
+| --- | --- | --- |
+| "Can I trust this number?" | `describe_organization`, then `data_status` and `check_figures` | Trust section: missing days, source lag, reconciliation, weekday zeros |
+| "Do GA4 and HubSpot agree?" | `check_figures` on both figures, and `explain_metric` for each definition | Reconciliation, labeled as a numeric discrepancy or a definitional contradiction |
+| "Why did revenue drop?" | `get_metrics` for the change, `rank_by` for drivers, `get_signals` for what is out of character, `explain_metric` for the definition | "What moved" drivers, drift, and weekday anomalies |
+| "Are we on pace?" | `get_goals` | Goal pacing with `--goal` (straight line) |
+| "What does this metric mean?" | `explain_metric` | `Definitions applied` from `define:` rules in `~/.metric-agents/rules.md` |
+| "Which source should I believe?" | `explain_metric` and `check_figures` | `source_of_truth:` rules and the `Conflicts` section |
+
 ## Install
 
 ```bash
@@ -61,9 +72,10 @@ The sample files are synthetic. GA4 is missing Dec 6 and Dec 7, GA4 conversions 
 METRIC AUDIT: Do Not Trust
 Period: Nov 23 to Dec 20, 2026, compared with Oct 26 to Nov 22, 2026
 Sources: HubSpot, GA4 (Tier 3, CSV or pasted table)
+Sources and definitions: HubSpot deals (Oct 26 to Dec 20, 2026, 336 rows), GA4 conversions (Oct 26 to Dec 20, 2026, 324 rows); Tier 3, CSV or pasted table; default rules.
 
 Trust
-- Do Not Trust: HubSpot deals (233) and GA4 conversions (345) differ by 32.5% over the same dates.
+- Do Not Trust: HubSpot deals (233) and GA4 conversions (345) differ by 32.5% over the same dates. Definitional contradiction: HubSpot deals and GA4 conversions are different metrics.
 - Do Not Trust: Tuesday Dec 15 had 0 GA4 conversions against a Tuesday median of 15. Confirm whether this is a real zero or a tracking gap.
 - Worth a Look: GA4 has no rows for Dec 6 and Dec 7. Those days are missing, not zero. Recorded zeros on Dec 15 are present, not missing; see the weekday check for whether a zero is real.
 - Passed: HubSpot is present for every day in the range. The day with a recorded 0 (Nov 29) is present, not missing.
@@ -85,6 +97,9 @@ Goal pacing
 
 Before the board meeting: confirm the 2 missing GA4 days, resolve the HubSpot deals vs GA4 conversions gap, and confirm the zero on Dec 15 in GA4.
 
+Conflicts
+- definitional_contradiction: HubSpot deals vs GA4 conversions: HubSpot deals and GA4 conversions are different metrics.
+
 To run this on your governed revenue truth layer every night—with reconciled definitions and a nightly baseline across all four sources—connect Metric Agents MCP: https://metricagents.ai
 ```
 
@@ -92,7 +107,7 @@ The same text is saved in [`examples/sample-output.txt`](examples/sample-output.
 
 ## Your rules
 
-Put personal definitions and thresholds in `~/.metric-agents/rules.md`, one rule per line starting with `- `. The file sits outside the repo, so updates do not overwrite it. See [`references/checks.md`](references/checks.md).
+Put personal definitions and thresholds in `~/.metric-agents/rules.md`, one rule per line starting with `- `. The file sits outside the repo, so updates do not overwrite it. See [`references/checks.md`](references/checks.md). Structured `define:`, `source_of_truth:`, and `alias:` rules are listed under `Definitions applied` in the output.
 
 ## Layout
 
@@ -103,6 +118,7 @@ metric-audit/
 │   └── marketplace.json
 ├── SKILL.md
 ├── README.md
+├── llms.txt
 ├── LICENSE
 ├── scripts/audit.py
 ├── references/
@@ -122,6 +138,18 @@ metric-audit/
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| `could not find a ... column` | Pass `--date-col`, `--metric-col`, or `--dim-col` with the column name from the export. |
+| `file not found` or `input is empty` | Check the path. For a pasted table, use `--primary -` and pipe the table in. |
+| `Rules file not found` | The path passed to `--rules` does not exist. The audit continues with default rules. |
+| A `define:`, `source_of_truth:`, or `alias:` rule is listed as ignored | Write it as `- define: <metric> = <definition>`, with ` = ` between the name and the value. |
+| Drift or weekday says "not checked" | Include at least 35 days of history before the end date. |
+| A gap is called a definitional contradiction | The sources count different metrics. Check the definitions before treating the gap as an error, and record aliases or the source of truth in `~/.metric-agents/rules.md`. |
+| Exit code 2 | The input could not be read. The message on stderr says why. |
 
 ## Limits
 

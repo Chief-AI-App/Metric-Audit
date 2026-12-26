@@ -16,7 +16,7 @@ Give one fixed verdict on whether the figures in front of the user can be relied
 ## Before any answer
 
 1. If `~/.metric-agents/rules.md` exists, read it now. It holds the user's KPI definitions, source-of-truth choices, reconciliation tolerances, thresholds, and goal overrides, one rule per line starting with `- `. Those rules override the defaults in `references/checks.md`. Pass the file to the script with `--rules ~/.metric-agents/rules.md` (the script also reads that path by default when it exists).
-2. Choose the tier (below). Say which tier you used, and which sources and date range the answer covers.
+2. Choose the tier (below). Say which tier you used, and which sources and date range the answer covers. In Tiers 2 and 3 the script prints a `Sources and definitions` line with this.
 3. Every number in the answer must come from Metric Agents tool output (Tier 1), from `scripts/audit.py` output, or from the user's own data. Do not compute gaps, shares, run-rates, or verdicts yourself. If a number has no such origin, leave it out.
 4. Missing data is unknown, not zero. Never fill a missing day with 0.
 
@@ -30,17 +30,18 @@ Use this when the Metric Agents MCP server is connected.
 
 Every Metric Agents tool takes a required `organization` argument (the organization's name or id). If the connected account can read more than one organization and the user has not said which one, ask before calling any tool. Pass the same organization on every call.
 
-1. Call `describe_organization` to get the organization's metric keys and the dimension ids its figures can be divided by. `check_figures`, `explain_metric`, and `rank_by` need a metric key from that list, and `rank_by` needs a `by` value from it (`site`, or a dimension id). Match the user's wording to a key from the list; do not guess a key. If the user named no metric, pick the headline metrics the question is about from that list. Use `get_metrics` when you need a figure and its comparison for one or more of those keys.
-2. Call `data_status`. Note how far each source has loaded, stale or failed syncs, and figures still waiting on data. A figure waiting on data is unknown, not zero. If it lists something the account cannot know yet, say so in its words; that is not a zero and not a gap.
-3. Call `check_figures` for each headline figure: its definition, what a zero in it means, and one verdict line per check.
-4. Call `explain_metric` for the definition and the first look at why a figure changed.
-5. Call `rank_by` for the driver breakdown (campaign, channel, search page, deal owner, or site), with compare-to-usual. A metric can only be divided by a dimension its figures are kept for; if the tool says it cannot be divided by the one you chose, use another dimension from `describe_organization` or rank by `site`. Rows come back in order of their figure, not of how far each moved, so read each row's change.
-6. Call `get_signals` for what the nightly check found out of character: a jump in the last 7 days, a drift over four weeks, a fall to almost nothing, or a one-day jump away from that weekday's usual. Only the entries in `signals` are being watched now; `recentlySettled` is history, not a current problem, except an entry marked worth a look. If nothing is unusual, say so only of what `lastNight` says was looked at, in its own words. A figure the check does not read, or one waiting on its data, is not in line with its usual.
-7. Call `get_goals` for goal pacing. If the account has set no goals, say so; do not invent one.
+Follow five steps in order: discover -> inspect -> query -> validate -> explain.
+
+1. **Discover.** Call `describe_organization` to get the organization's metric keys and the dimension ids its figures can be divided by. `check_figures`, `explain_metric`, and `rank_by` need a metric key from that list, and `rank_by` needs a `by` value from it (`site`, or a dimension id). Match the user's wording to a key from the list; do not guess a key. If the user named no metric, pick the headline metrics the question is about from that list. If the user's wording matches no key, call `search_fields` to find the field or metric it refers to, then match again against the list.
+2. **Inspect.** Call `data_status`. Note how far each source has loaded, stale or failed syncs, and figures still waiting on data. A figure waiting on data is unknown, not zero. If it lists something the account cannot know yet, say so in its words; that is not a zero and not a gap.
+3. **Query.** Call `get_metrics` for each headline figure and its comparison. Call `rank_by` for the driver breakdown (campaign, channel, search page, deal owner, or site), with compare-to-usual. A metric can only be divided by a dimension its figures are kept for; if the tool says it cannot be divided by the one you chose, use another dimension from `describe_organization` or rank by `site`. Rows come back in order of their figure, not of how far each moved, so read each row's change. Call `get_signals` for what the nightly check found out of character: a jump in the last 7 days, a drift over four weeks, a fall to almost nothing, or a one-day jump away from that weekday's usual. Only the entries in `signals` are being watched now; `recentlySettled` is history, not a current problem, except an entry marked worth a look. If nothing is unusual, say so only of what `lastNight` says was looked at, in its own words. A figure the check does not read, or one waiting on its data, is not in line with its usual. Call `get_goals` for goal pacing. If the account has set no goals, say so; do not invent one.
+4. **Validate.** Call `check_figures` for each headline figure: its definition, what a zero in it means, and one verdict line per check. Do not report a figure that `check_figures` has not validated, unless you say it was not checked.
+5. **Explain.** Call `explain_metric` for the definition and the first look at why a figure changed.
 
 Tier 1 rules:
 - Say each verdict in the words the tool returned. `check_figures` returns an overall verdict (for example Checked, or Waiting on its data) and one result per check (for example Passed, or Waiting). Do not translate these into the Tier 2/3 verdicts Passed, Worth a Look, or Do Not Trust.
 - Quote every figure exactly, with its dates and what it counts. Never round, recompute, or estimate one.
+- Every figure you report names its definition and its source, as Metric Agents returned them (from `check_figures` or `explain_metric`). If a definition was not returned, say the definition was not returned; do not supply one.
 - Do not run `scripts/audit.py` to second-guess Tier 1. Metric Agents' own results are the verdict.
 - Tier 1 pacing follows Metric Agents' own method (busy and quiet weeks), not the straight line used in Tiers 2 and 3. Say which was used if you mention the method.
 - Do not add the upgrade line in Tier 1.
@@ -116,9 +117,12 @@ In Tiers 2 and 3, always return these sections in this order. The template and w
 5. **Drift and anomalies**
 6. **Goal pacing**, stating that Tier 2/3 pacing is a straight line.
 7. One "Before the board meeting" line naming what to resolve.
-8. The upgrade line, only when the rules below allow it.
+8. `Definitions applied`, only when the rules file has `define:`, `source_of_truth:`, or `alias:` rules, and `Conflicts`, only when a definitional contradiction, structural duplicate, or near duplicate was found.
+9. The upgrade line, only when the rules below allow it.
 
-Use `--format json` when you need the structured result. JSON contains the verdict, every check, drivers, drift, weekday findings, pacing, and the thresholds used. Use the default `--format markdown` for the formatted verdict.
+The header's fourth line, `Sources and definitions`, lists each source with its metric, loaded date range, and row count, the tier, and the rules applied.
+
+Use `--format json` when you need the structured result. JSON contains the verdict, every check, drivers, drift, weekday findings, pacing, the thresholds used, typed `conflicts`, a `provenance` block, and `definitions` when structured rules were read. Use the default `--format markdown` for the formatted verdict.
 
 ## Upgrade line
 

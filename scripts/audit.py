@@ -265,17 +265,63 @@ RULE_KEYS = {
 }
 
 
+SEMANTIC_KEYS = ("define", "source_of_truth", "alias")
+
+
+def empty_semantic():
+    return OrderedDict([
+        ("definitions", []),
+        ("sources_of_truth", []),
+        ("aliases", []),
+    ])
+
+
+def has_semantic(sem):
+    return bool(sem["definitions"] or sem["sources_of_truth"] or sem["aliases"])
+
+
+def parse_semantic_rule(key, val, body, sem):
+    """Parse 'define:', 'source_of_truth:' and 'alias:' rules of the form '<left> = <right>'.
+
+    Returns True when the rule was read, False when it is malformed.
+    """
+    if "=" not in val:
+        return False
+    left, right = val.split("=", 1)
+    left, right = left.strip(), right.strip()
+    if not left or not right:
+        return False
+    if key == "define":
+        sem["definitions"].append(OrderedDict([("metric", left), ("definition", right)]))
+    elif key == "source_of_truth":
+        sem["sources_of_truth"].append(OrderedDict([("metric", left), ("source", right)]))
+    else:
+        sem["aliases"].append(OrderedDict([("alias", left), ("metric", right)]))
+    return True
+
+
 def parse_rules(path):
-    """Read '- key: value' lines. Returns (thresholds, extras, notes)."""
+    """Read '- key: value' lines.
+
+    Returns (thresholds, extras, notes). Structured semantic rules are kept in
+    extras["semantic"], counts of applied rules in extras["rule_counts"], and
+    extras["rules_loaded"] is the expanded path when the file was read.
+    """
     thresholds = dict(DEFAULTS)
-    extras = {}
+    extras = {"semantic": empty_semantic(),
+              "rule_counts": OrderedDict([("thresholds", 0), ("goals", 0), ("definitions", 0),
+                                          ("sources_of_truth", 0), ("aliases", 0)]),
+              "rules_loaded": None}
     notes = []
+    counts = extras["rule_counts"]
+    sem = extras["semantic"]
     if not path:
         return thresholds, extras, notes
     path = os.path.expanduser(path)
     if not os.path.exists(path):
         notes.append("Rules file not found: %s. Defaults used." % path)
         return thresholds, extras, notes
+    extras["rules_loaded"] = path
     with open(path, "r", encoding="utf-8") as fh:
         for raw in fh:
             line = raw.strip()
@@ -288,34 +334,289 @@ def parse_rules(path):
             k, v = body.split(":", 1)
             key = norm_header(k)
             val = v.strip()
-            if key in RULE_KEYS:
+            if key in SEMANTIC_KEYS:
+                if parse_semantic_rule(key, val, body, sem):
+                    counts[{"define": "definitions", "source_of_truth": "sources_of_truth",
+                            "alias": "aliases"}[key]] += 1
+                else:
+                    notes.append("Ignored %s rule without '<name> = <value>': %s" % (key, body))
+            elif key in RULE_KEYS:
                 try:
                     thresholds[RULE_KEYS[key]] = float(val.rstrip("%").strip())
+                    counts["thresholds"] += 1
                 except ValueError:
                     notes.append("Ignored rule with non-numeric value: %s" % body)
             elif key in ("goal", "target"):
                 try:
                     extras["goal"] = float(val.replace(",", ""))
+                    counts["goals"] += 1
                 except ValueError:
                     notes.append("Ignored rule with non-numeric value: %s" % body)
             elif key in ("goal_period_days", "period_days"):
                 try:
                     extras["period_days"] = int(float(val))
+                    counts["goals"] += 1
                 except ValueError:
                     notes.append("Ignored rule with non-numeric value: %s" % body)
             elif key in ("goal_start", "period_start"):
                 d = parse_date(val)
                 if d:
                     extras["goal_start"] = d
+                    counts["goals"] += 1
             elif key in ("goal_end", "period_end"):
                 d = parse_date(val)
                 if d:
                     extras["goal_end"] = d
+                    counts["goals"] += 1
             elif key in ("goal_label", "target_label"):
                 extras["goal_label"] = val
+                counts["goals"] += 1
             else:
                 notes.append(body)
     return thresholds, extras, notes
+
+
+# --------------------------------------------------------------------------
+# Definitions, aliases, and typed conflicts
+# --------------------------------------------------------------------------
+
+DEFINITIONAL = "definitional_contradiction"
+STRUCTURAL = "structural_duplicate"
+NEAR = "near_duplicate"
+NUMERIC = "numeric_discrepancy"
+
+
+def norm_name(name):
+    """Lowercase, drop punctuation, and collapse spaces: 'Key-Events' -> 'key events'."""
+    s = re.sub(r"[^a-z0-9]+", " ", (name or "").lower())
+    return " ".join(s.split())
+
+
+def singular(word):
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 3 and word.endswith(("ses", "xes", "zes", "ches", "shes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
+def stem_name(name):
+    return " ".join(singular(w) for w in norm_name(name).split())
+
+
+def name_relation(a, b):
+    """'same' when identical, 'near' when equal after case, punctuation, or plural folding, else None."""
+    if (a or "").strip() == (b or "").strip():
+        return "same"
+    if norm_name(a) == norm_name(b) or stem_name(a) == stem_name(b):
+        return "near"
+    return None
+
+
+def source_names(src):
+    """Names a source answers to: its metric column, and '<label> <metric>'."""
+    metric = src.metric_name or ""
+    names = [metric]
+    full = ("%s %s" % (src.label, metric)).strip()
+    if norm_name(full) != norm_name(metric):
+        names.append(full)
+    return names
+
+
+def matches_any(name, candidates):
+    return any(name_relation(name, c) is not None for c in candidates)
+
+
+def canonical_metric(name, sem):
+    """Follow alias rules to a canonical metric name (a few hops at most)."""
+    seen = set()
+    cur = name
+    for _ in range(5):
+        hit = None
+        for a in sem["aliases"]:
+            if name_relation(cur, a["alias"]) is not None:
+                hit = a["metric"]
+                break
+        if hit is None or norm_name(hit) in seen:
+            break
+        seen.add(norm_name(cur))
+        cur = hit
+    return cur
+
+
+def source_metric_keys(src, sem):
+    return set(stem_name(canonical_metric(n, sem)) for n in source_names(src))
+
+
+def definitions_for_name(name, sem):
+    return [d for d in sem["definitions"] if name_relation(d["metric"], name) is not None]
+
+
+def definitions_for_source(src, sem):
+    """Definitions that name this source's metric, preferring '<label> <metric>'."""
+    full = definitions_for_name("%s %s" % (src.label, src.metric_name), sem)
+    if full:
+        return full
+    return definitions_for_name(src.metric_name, sem)
+
+
+def conflict(kind, where, detail, **extra):
+    c = OrderedDict([("type", kind), ("where", where), ("detail", detail)])
+    for k, v in extra.items():
+        c[k] = v
+    return c
+
+
+def distinct_norm(values):
+    out = []
+    for v in values:
+        if not any(norm_name(v) == norm_name(x) for x in out):
+            out.append(v)
+    return out
+
+
+def rules_conflicts(sem):
+    """Conflicts inside the rules file itself."""
+    out = []
+    for field, value_key, label in (("definitions", "definition", "definition"),
+                                    ("sources_of_truth", "source", "source of truth")):
+        groups = OrderedDict()
+        for item in sem[field]:
+            groups.setdefault(stem_name(item["metric"]), []).append(item)
+        for items in groups.values():
+            values = [it[value_key] for it in items]
+            distinct = distinct_norm(values)
+            if len(distinct) > 1:
+                out.append(conflict(
+                    DEFINITIONAL, "rules",
+                    "The %s for %s is declared %d different ways: %s." % (
+                        label, items[0]["metric"], len(distinct),
+                        "; ".join('"%s"' % v for v in distinct)),
+                    metric=items[0]["metric"]))
+            elif len(values) > 1:
+                out.append(conflict(
+                    STRUCTURAL, "rules",
+                    "The %s for %s is declared %d times with the same value." % (
+                        label, items[0]["metric"], len(values)),
+                    metric=items[0]["metric"]))
+    by_alias = OrderedDict()
+    for a in sem["aliases"]:
+        by_alias.setdefault(norm_name(a["alias"]), []).append(a)
+    for items in by_alias.values():
+        targets = []
+        for it in items:
+            if not any(stem_name(it["metric"]) == stem_name(t) for t in targets):
+                targets.append(it["metric"])
+        if len(targets) > 1:
+            out.append(conflict(
+                STRUCTURAL, "rules",
+                "Alias %s points to %d different metrics: %s." % (
+                    items[0]["alias"], len(targets), ", ".join(targets)),
+                alias=items[0]["alias"]))
+        elif len(items) > 1:
+            out.append(conflict(
+                STRUCTURAL, "rules",
+                "Alias %s is declared %d times for the same metric." % (items[0]["alias"], len(items)),
+                alias=items[0]["alias"]))
+    aliases = sem["aliases"]
+    for i in range(len(aliases)):
+        for j in range(i + 1, len(aliases)):
+            a, b = aliases[i], aliases[j]
+            if norm_name(a["alias"]) != norm_name(b["alias"]) and stem_name(a["alias"]) == stem_name(b["alias"]):
+                out.append(conflict(
+                    NEAR, "rules",
+                    "Aliases %s and %s differ only by case, punctuation, or plural (%s and %s)." % (
+                        a["alias"], b["alias"], a["metric"], b["metric"])))
+    return out
+
+
+def input_conflicts(objs):
+    """Inputs that are the same source and metric, or whose metric names nearly match."""
+    out = []
+    for i in range(len(objs)):
+        for j in range(i + 1, len(objs)):
+            a, b = objs[i], objs[j]
+            same_label = norm_name(a.label) == norm_name(b.label)
+            rel = name_relation(a.metric_name, b.metric_name)
+            if same_label and rel == "same":
+                out.append(conflict(
+                    STRUCTURAL, "inputs",
+                    "%s %s and %s %s are the same source and metric, loaded twice." % (
+                        a.label, a.metric_name, b.label, b.metric_name)))
+            elif rel == "near":
+                out.append(conflict(
+                    NEAR, "inputs",
+                    "Metric names %s (%s) and %s (%s) differ only by case, punctuation, or plural." % (
+                        a.metric_name, a.label, b.metric_name, b.label)))
+    return out
+
+
+def source_of_truth_conflicts(primary, objs, sem):
+    """A declared source of truth that names a source other than the headline source."""
+    out = []
+    for st in sem["sources_of_truth"]:
+        applies = any(matches_any(st["metric"], source_names(s)) for s in objs) or \
+            any(stem_name(canonical_metric(st["metric"], sem)) in source_metric_keys(s, sem) for s in objs)
+        if not applies:
+            continue
+        want = norm_name(st["source"])
+        prim = norm_name(primary.label)
+        if want == prim or want.startswith(prim + " ") or prim.startswith(want + " "):
+            continue
+        out.append(conflict(
+            DEFINITIONAL, "source_of_truth",
+            "Your source of truth for %s is %s, but the headline source is %s." % (
+                st["metric"], st["source"], primary.label),
+            metric=st["metric"]))
+    return out
+
+
+def classify_reconciliation(c, primary, other, sem):
+    """Label a reconciliation gap as a numeric discrepancy or a definitional contradiction.
+
+    Adds 'discrepancy_type' and 'discrepancy_detail' to the check and returns a
+    conflict entry when there is a gap. Status and severity are not changed.
+    """
+    rel = name_relation(primary.metric_name, other.metric_name)
+    aliased_same = rel is None and bool(source_metric_keys(primary, sem) & source_metric_keys(other, sem))
+    reasons = []
+    if rel is not None or aliased_same:
+        dp = definitions_for_source(primary, sem)
+        do = definitions_for_source(other, sem)
+        if dp and do and set(norm_name(d["definition"]) for d in dp) != set(norm_name(d["definition"]) for d in do):
+            kind = DEFINITIONAL
+            reasons.append("%s %s is defined as \"%s\", but %s %s is defined as \"%s\"" % (
+                primary.label, primary.metric_name, dp[0]["definition"],
+                other.label, other.metric_name, do[0]["definition"]))
+        else:
+            kind = NEAR
+            if rel == "same":
+                reasons.append("both sources measure %s" % primary.metric_name)
+            elif rel == "near":
+                reasons.append("the metric names %s and %s differ only by case, punctuation, or plural" % (
+                    primary.metric_name, other.metric_name))
+            else:
+                reasons.append("your alias rules map %s and %s to the same metric" % (
+                    primary.metric_name, other.metric_name))
+    else:
+        kind = DEFINITIONAL
+        reasons.append("%s %s and %s %s are different metrics" % (
+            primary.label, primary.metric_name, other.label, other.metric_name))
+        for src in (primary, other):
+            ds = definitions_for_source(src, sem)
+            if ds:
+                reasons.append("%s is defined as \"%s\"" % (ds[0]["metric"], ds[0]["definition"]))
+    gap = c.get("gap_pct")
+    has_gap = gap is not None and gap > 0
+    c["discrepancy_type"] = (NUMERIC if kind == NEAR else DEFINITIONAL) if has_gap else None
+    c["conflict_type"] = kind if has_gap else None
+    c["discrepancy_detail"] = "; ".join(reasons) + "." if has_gap else None
+    if not has_gap:
+        return None
+    return conflict(kind, "reconciliation", "%s: %s." % (c["pair"], "; ".join(reasons)),
+                    pair=c["pair"], gap_pct=gap, discrepancy_type=c["discrepancy_type"])
 
 
 # --------------------------------------------------------------------------
@@ -765,8 +1066,14 @@ def run_audit(args):
     missing = [check_missing_days(s, start, end, th, reference_last) for s in objs]
     checks.extend(missing)
     recon = []
+    sem = extras["semantic"]
+    conflicts = rules_conflicts(sem) + input_conflicts(objs) + source_of_truth_conflicts(primary, objs, sem)
     for other in objs[1:]:
-        recon.append(check_reconciliation(primary, other, start, end, th))
+        rc = check_reconciliation(primary, other, start, end, th)
+        found = classify_reconciliation(rc, primary, other, sem)
+        if found is not None:
+            conflicts.append(found)
+        recon.append(rc)
     checks.extend(recon)
 
     dsrc = driver_source(primary, secondary)
@@ -822,10 +1129,65 @@ def run_audit(args):
         ("pacing", pacing),
         ("thresholds", th),
         ("rules_notes", rule_notes),
+        ("conflicts", conflicts),
+        ("provenance", build_provenance(tier, objs, start, end, prior_start, prior_end, extras)),
     ])
+    if has_semantic(sem):
+        result["definitions"] = sem
     result["upgrade_line"] = upgrade_applies(result, tier)
     result["markdown"] = render_markdown(result, objs)
     return result
+
+
+def build_provenance(tier, objs, start, end, prior_start, prior_end, extras):
+    counts = extras["rule_counts"]
+    applied = OrderedDict((k, counts[k]) for k in counts)
+    applied["total"] = sum(counts.values())
+    return OrderedDict([
+        ("tier", tier),
+        ("sources", [OrderedDict([
+            ("name", s.label),
+            ("metric", s.metric_name),
+            ("date_range", OrderedDict([
+                ("from", s.first_date.isoformat() if s.first_date else None),
+                ("to", s.last_date.isoformat() if s.last_date else None),
+            ])),
+            ("row_count", s.rows),
+        ]) for s in objs]),
+        ("period", OrderedDict([("from", start.isoformat()), ("to", end.isoformat())])),
+        ("comparison_period", OrderedDict([("from", prior_start.isoformat()), ("to", prior_end.isoformat())])),
+        ("rules_file", extras.get("rules_loaded")),
+        ("applied_rules", applied),
+    ])
+
+
+def sources_and_definitions_line(r):
+    prov = r["provenance"]
+    tier_text = {1: "Tier 1, Metric Agents MCP", 2: "Tier 2, your connected sources",
+                 3: "Tier 3, CSV or pasted table"}[prov["tier"]]
+    parts = []
+    for s in prov["sources"]:
+        if s["date_range"]["from"] and s["date_range"]["to"]:
+            span = fmt_period(dt.date.fromisoformat(s["date_range"]["from"]), dt.date.fromisoformat(s["date_range"]["to"]))
+        else:
+            span = "no dates"
+        parts.append("%s %s (%s, %s rows)" % (s["name"], s["metric"], span, fmt_num(s["row_count"])))
+    a = prov["applied_rules"]
+    if not prov["rules_file"] or a["total"] == 0:
+        rules = "default rules"
+        if prov["rules_file"] and r["rules_notes"]:
+            rules = "default rules, plus notes from your rules file"
+    else:
+        bits = []
+        for key, one, many in (("thresholds", "threshold", "thresholds"), ("goals", "goal override", "goal overrides"),
+                               ("definitions", "definition", "definitions"),
+                               ("sources_of_truth", "source of truth", "sources of truth"),
+                               ("aliases", "alias", "aliases")):
+            if a[key]:
+                bits.append("%d %s" % (a[key], one if a[key] == 1 else many))
+        rules = "%d applied %s from your rules file (%s)" % (
+            a["total"], "rule" if a["total"] == 1 else "rules", ", ".join(bits))
+    return "Sources and definitions: %s; %s; %s." % (", ".join(parts), tier_text, rules)
 
 
 def upgrade_applies(result, tier):
@@ -857,6 +1219,7 @@ def render_markdown(r, objs):
     lines.append("METRIC AUDIT: %s" % r["verdict"])
     lines.append("Period: %s, compared with %s" % (fmt_period(start, end), fmt_period(pstart, pend)))
     lines.append("Sources: %s (%s)" % (", ".join(r["sources"]), tier_text))
+    lines.append(sources_and_definitions_line(r))
     lines.append("")
     lines.append("Trust")
     trust_lines = []
@@ -965,6 +1328,21 @@ def render_markdown(r, objs):
     lines.append("")
 
     lines.append(next_step(r))
+    if r.get("definitions"):
+        sem = r["definitions"]
+        lines.append("")
+        lines.append("Definitions applied")
+        for d in sem["definitions"]:
+            lines.append("- define: %s = %s" % (d["metric"], d["definition"]))
+        for d in sem["sources_of_truth"]:
+            lines.append("- source_of_truth: %s = %s" % (d["metric"], d["source"]))
+        for d in sem["aliases"]:
+            lines.append("- alias: %s = %s" % (d["alias"], d["metric"]))
+    if r.get("conflicts"):
+        lines.append("")
+        lines.append("Conflicts")
+        for c in r["conflicts"]:
+            lines.append("- %s: %s" % (c["type"], c["detail"]))
     if r["rules_notes"]:
         lines.append("")
         lines.append("Rules applied from your rules file:")
@@ -980,8 +1358,13 @@ def recon_line(c):
     if c.get("gap_pct") is None:
         return "- %s: %s could not be compared because %s." % (c["status"], c["pair"], c.get("note", "one side is missing"))
     a, b = c["pair"].split(" vs ")
-    return "- %s: %s (%s) and %s (%s) differ by %s over the same dates." % (
+    line = "- %s: %s (%s) and %s (%s) differ by %s over the same dates." % (
         c["status"], a, fmt_num(c["primary_total"]), b, fmt_num(c["secondary_total"]), fmt_pct(c["gap_pct"]))
+    if c.get("discrepancy_type") == DEFINITIONAL:
+        line += " Definitional contradiction: %s" % c["discrepancy_detail"]
+    elif c.get("discrepancy_type") == NUMERIC:
+        line += " Numeric discrepancy: %s" % c["discrepancy_detail"]
+    return line
 
 
 def missing_line(c, th):

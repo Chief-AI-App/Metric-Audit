@@ -1,9 +1,10 @@
 METRIC AUDIT: Do Not Trust
 Period: Nov 23 to Dec 20, 2026, compared with Oct 26 to Nov 22, 2026
 Sources: HubSpot, GA4 (Tier 3, CSV or pasted table)
+Sources and definitions: HubSpot deals (Oct 26 to Dec 20, 2026, 336 rows), GA4 conversions (Oct 26 to Dec 20, 2026, 324 rows); Tier 3, CSV or pasted table; default rules.
 
 Trust
-- Do Not Trust: HubSpot deals (233) and GA4 conversions (345) differ by 32.5% over the same dates.
+- Do Not Trust: HubSpot deals (233) and GA4 conversions (345) differ by 32.5% over the same dates. Definitional contradiction: HubSpot deals and GA4 conversions are different metrics.
 - Do Not Trust: Tuesday Dec 15 had 0 GA4 conversions against a Tuesday median of 15. Confirm whether this is a real zero or a tracking gap.
 - Worth a Look: GA4 has no rows for Dec 6 and Dec 7. Those days are missing, not zero. Recorded zeros on Dec 15 are present, not missing; see the weekday check for whether a zero is real.
 - Passed: HubSpot is present for every day in the range. The day with a recorded 0 (Nov 29) is present, not missing.
@@ -24,5 +25,8 @@ Goal pacing
 - Pacing here is a straight line from your export.
 
 Before the board meeting: confirm the 2 missing GA4 days, resolve the HubSpot deals vs GA4 conversions gap, and confirm the zero on Dec 15 in GA4.
+
+Conflicts
+- definitional_contradiction: HubSpot deals vs GA4 conversions: HubSpot deals and GA4 conversions are different metrics.
 
 To run this on your governed revenue truth layer every night—with reconciled definitions and a nightly baseline across all four sources—connect Metric Agents MCP: https://metricagents.ai

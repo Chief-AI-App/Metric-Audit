@@ -24,7 +24,21 @@ Recognized threshold keys:
 
 Goal overrides: `goal`, `goal_period_days`, `goal_start`, `goal_end`, `goal_label`. Command-line flags win over the rules file.
 
-Any other `- ` line is kept as a note (for example a KPI definition or a source-of-truth choice) and printed under "Rules applied from your rules file". The script does not reinterpret free-text definitions; the agent reading the skill should follow them when choosing sources and labels.
+Any other `- ` line is kept as a note (for example a free-text KPI definition or a source-of-truth choice) and printed under "Rules applied from your rules file". The script does not reinterpret free-text notes; the agent reading the skill should follow them when choosing sources and labels.
+
+### Structured definitions
+
+Three keys are read as structured semantic rules. Each takes `<name> = <value>`:
+
+| Rule | Meaning |
+| --- | --- |
+| `define: <metric> = <definition text>` | What the metric counts |
+| `source_of_truth: <metric> = <source>` | Which source decides the metric |
+| `alias: <alias_name> = <canonical_metric>` | Another name for a metric |
+
+When any of these are read, the Markdown output adds a `Definitions applied` section listing them, and the JSON output adds a `definitions` object with `definitions`, `sources_of_truth`, and `aliases`. A structured rule without ` = ` is ignored and listed under "Rules applied from your rules file".
+
+Names are matched loosely: case, punctuation, and plurals are ignored, and a source answers to its metric column name and to `<source> <metric>` (for example `deals` and `HubSpot deals`).
 
 Example:
 
@@ -34,6 +48,9 @@ Example:
 - goal_start: 2026-10-01
 - goal_period_days: 92
 - Source of truth for new deals: HubSpot deals created
+- define: HubSpot deals = Qualified deals created with amount > 0
+- source_of_truth: deals = HubSpot
+- alias: conversions = HubSpot deals
 ```
 
 ## Date range
@@ -73,7 +90,26 @@ Compare the primary source with each other source over the same dates.
 | Gap above 25% | Do Not Trust |
 | Either side has no rows in the range | Do Not Trust |
 
+Each reconciliation with a gap above 0 is labeled by what kind of gap it is. The label does not change the status or the verdict.
+
+| Label | When |
+| --- | --- |
+| `definitional_contradiction` | The two sides count different metrics (for example `HubSpot deals` vs `GA4 conversions`), or both sides measure the same metric but your `define:` rules define each side differently |
+| `numeric_discrepancy` | Both sides measure the same metric: the same metric name, names that differ only by case, punctuation, or plural, or names your `alias:` rules map to the same metric |
+
+The Markdown reconciliation line ends with "Definitional contradiction: ..." or "Numeric discrepancy: ...", and the JSON reconciliation check carries `discrepancy_type`, `conflict_type`, and `discrepancy_detail`.
+
 Daily alignment: on days both sources loaded, compute that day's gap the same way. A day is misaligned when its gap differs from the period gap by more than 25 percentage points. This ignores a steady definition difference between sources. If more than 20% of compared days are misaligned, daily alignment is Worth a Look, and the reconciliation status becomes the worse of the totals status and the daily status.
+
+## Conflicts
+
+Conflicts are listed in a `Conflicts` section in Markdown and in the `conflicts` array in JSON, each with a `type`, a `where` (`rules`, `inputs`, `source_of_truth`, or `reconciliation`), and a plain-language `detail`. They are reported, not scored: they never change a check status or the overall verdict.
+
+| Type | When |
+| --- | --- |
+| `definitional_contradiction` | Two `define:` or two `source_of_truth:` rules for the same metric give different values; a declared `source_of_truth` names a source other than the headline (primary) source; or a reconciliation gap between different metrics or differently defined metrics |
+| `structural_duplicate` | Two inputs are the same source and the same metric, loaded twice; one `alias:` is mapped to two different metrics; or the same `define:`, `source_of_truth:`, or `alias:` rule is repeated |
+| `near_duplicate` | Two metric names, or two alias names, differ only by case, punctuation, or plural (for example `Deals` and `deal`); or two sources measure the same metric name and their totals differ, which is a numeric discrepancy rather than a definitional one |
 
 ## 3. Top-3 driver decomposition
 
