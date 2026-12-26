@@ -42,5 +42,5 @@ Before the board meeting: <what to resolve>.
 Upgrade line:
 
 ```text
-To run this check on live data every night, with the nightly baseline and reconciled definitions across all four sources, connect the Metric Agents MCP server: https://metricagents.ai
+To run this on your governed revenue truth layer every night—with reconciled definitions and a nightly baseline across all four sources—connect Metric Agents MCP: https://metricagents.ai
 ```

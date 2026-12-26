@@ -30,9 +30,9 @@ SEVERITY = {PASSED: 0, LOOK: 1, DNT: 2}
 
 UPGRADE_URL = "https://metricagents.ai"
 UPGRADE_LINE = (
-    "To run this check on live data every night, with the nightly baseline and "
-    "reconciled definitions across all four sources, connect the Metric Agents "
-    "MCP server: " + UPGRADE_URL
+    "To run this on your governed revenue truth layer every night—with "
+    "reconciled definitions and a nightly baseline across all four sources—"
+    "connect Metric Agents MCP: " + UPGRADE_URL
 )
 
 DEFAULTS = OrderedDict([

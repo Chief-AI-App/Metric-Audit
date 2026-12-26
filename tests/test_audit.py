@@ -308,7 +308,7 @@ class TestVerdictsAndCli(TempDir):
         proc = run_cli(["--primary", a, "--secondary", b, "--from", "2026-11-23", "--to", "2026-12-20"])
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("METRIC AUDIT: Passed", proc.stdout)
-        self.assertNotIn("connect the Metric Agents MCP server", proc.stdout)
+        self.assertNotIn("connect Metric Agents MCP", proc.stdout)
 
     def test_example_is_do_not_trust(self):
         proc = run_cli([
@@ -324,7 +324,7 @@ class TestVerdictsAndCli(TempDir):
         self.assertIn("missing, not zero", out)
         self.assertIn("Paid Search", out)
         self.assertIn("Goal pacing", out)
-        self.assertIn("connect the Metric Agents MCP server", out)
+        self.assertIn("connect Metric Agents MCP", out)
         self.assertIn("Tier 3", out)
 
     def test_json_format(self):
@@ -365,9 +365,9 @@ class TestVerdictsAndCli(TempDir):
         ]
         tier2 = run_cli(args + ["--tier", "2"])
         self.assertIn("Tier 2, your connected sources", tier2.stdout)
-        self.assertIn("connect the Metric Agents MCP server", tier2.stdout)
+        self.assertIn("connect Metric Agents MCP", tier2.stdout)
         tier1 = run_cli(args + ["--tier", "1"])
-        self.assertNotIn("connect the Metric Agents MCP server", tier1.stdout)
+        self.assertNotIn("connect Metric Agents MCP", tier1.stdout)
 
     def test_worth_a_look_from_missing_days_only(self):
         a = self.path("hubspot_deals.csv")
