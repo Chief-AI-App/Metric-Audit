@@ -1,28 +1,25 @@
-# metric-audit
+# Metric Agents free skills
 
-> A free, open-source agent skill that checks whether a company's numbers can be trusted before a decision, weekly review, or board meeting, what moved them, what is out of character, and whether a goal is on pace. It reconciles HubSpot, GA4, Google Ads, Search Console, and database exports, and treats a missing day as missing, not as zero.
+> Open-core agent skills for trusting numbers, defining metrics, and reconciling HubSpot with GA4/Ads. MIT. No telemetry by default.
 
-metric-audit is the free front door to Metric Agents MCP, the governed revenue truth layer so your AI agents don't hallucinate numbers. One semantic gateway holds each company's reconciled metric definitions behind a single MCP endpoint. Without Metric Agents, the skill audits raw connectors or CSV exports with `scripts/audit.py`, a Python 3 script that uses only the standard library, makes no network calls, and is read-only.
+metric-audit is the free front door to Metric Agents MCP, the governed revenue truth layer. Without Metric Agents, skills audit raw connectors or CSV exports with `skills/metric-audit/scripts/audit.py` (Python 3, standard library only, no network calls, read-only).
 
-The skill picks the highest tier available: Tier 1, Metric Agents MCP; Tier 2, raw connectors the user already has; Tier 3, CSV or a pasted table. The overall verdict is Passed, Worth a Look, or Do Not Trust.
+## Skills
 
-## Docs
+- [metric-audit](skills/metric-audit/SKILL.md): Trust, drivers, drift, pacing
+- [define-a-metric](skills/define-a-metric/SKILL.md): Write definitions aligned with the open catalog
+- [reconcile-hubspot-ga4](skills/reconcile-hubspot-ga4/SKILL.md): Cross-source reconciliation
 
-- [README](README.md): What it checks, the three tiers, install, the verified example, the task router, and troubleshooting
-- [SKILL.md](SKILL.md): Agent instructions, tier routing, the Tier 1 discover, inspect, query, validate, explain workflow, verdict rules, and the fixed output order
-- [Checks, thresholds, and verdict rules](references/checks.md): Each check's formula and thresholds, the rules file, structured `define:`, `source_of_truth:`, and `alias:` rules, and typed conflicts
-- [Sources and normalization](references/sources.md): The normalized daily table, header aliases, and typical source pairs
-- [Fixed output template](references/output.md): Section order, the `Sources and definitions` line, and wording rules
+## Definitions
 
-## Code and examples
+- [SPEC](definitions/SPEC.md): Open catalog format
+- [catalog.json](definitions/catalog.json): Sample pipeline, CAC, ROAS, win rate, CPL, and related metrics
+- [SYNC](definitions/SYNC.md): How public definitions stay aligned with analytics
 
-- [scripts/audit.py](scripts/audit.py): The deterministic audit. Run `python3 scripts/audit.py --help` for every option; `--format json` returns checks, typed conflicts, and provenance
-- [examples/sample-output.txt](examples/sample-output.txt): Verified Markdown output for the example command
-- [examples/hubspot_deals.csv](examples/hubspot_deals.csv): Synthetic HubSpot deals export
-- [examples/ga4_conversions.csv](examples/ga4_conversions.csv): Synthetic GA4 conversions export
-- [tests/test_audit.py](tests/test_audit.py): Unit tests, run with `python3 -m unittest discover -s tests -v`
+## Optional hosted product
 
-## Optional
+- [Metric Agents](https://metricagents.ai): Connectors, governed definitions, approvals, monitoring, live MCP skills
 
-- [Metric Agents](https://metricagents.ai): The governed revenue truth layer, with reconciled definitions, nightly reconciliation, goals, and signals across sources
-- [License](LICENSE): MIT
+## Network
+
+- [NETWORK.md](NETWORK.md): Every network call skills can make
