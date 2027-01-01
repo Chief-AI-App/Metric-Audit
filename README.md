@@ -8,7 +8,7 @@ MIT licensed. **No telemetry by default.** Network behavior is documented in [NE
 
 | Open in this repo | Hosted (Metric Agents) |
 | --- | --- |
-| Skill playbooks (`metric-audit`, `define-a-metric`, `reconcile-hubspot-ga4`) | MCP gateway with live tools |
+| Free skills (`metric-audit`, `define-a-metric`, `reconcile-hubspot-ga4`) | MCP gateway with live tools |
 | Deterministic `audit.py` checks on CSV / connector exports | Connectors that keep sources loaded |
 | Sample metric definitions (`definitions/`) | Each org's governed definitions and approvals |
 | Local rules file `~/.metric-agents/rules.md` | Nightly monitoring, signals, goals with busy/quiet weeks |

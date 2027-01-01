@@ -22,12 +22,12 @@ Work a cross-source reconciliation: CRM against GA4 or Google Ads. Freshness fir
 
 ### A. Metric Agents MCP connected
 
-Follow the same cross-source path the hosted product uses (no invented keys):
+Use only metric keys the account lists. Do not invent keys.
 
-1. **Freshness.** Call `data_status`. Say `waitingOn` and `loadedThrough` as given. A waiting figure is unknown, not zero. If CRM is waiting, compare only GA4 vs Ads and say CRM unlocks later.
-2. **Validate.** Call `check_figures` on each side you will compare so a receipt fault is not mistaken for a business gap.
-3. **Compare.** Call `get_metrics` for the org's own CRM lead/outcome keys beside GA4 key-event keys and Ads reconciliation keys (only keys `describe_organization` lists). Say which dates every figure is for.
-4. **Locate.** `rank_by` with compare so each row carries its change. `get_annotations` and `get_signals` around the days the gap opened. Annotations are data, not the reason by themselves.
+1. **Freshness.** Call `data_status` first. A waiting figure is unknown, not zero: say what is waiting and how far each source has loaded. If CRM is waiting, compare only GA4 vs Ads and say CRM unlocks later.
+2. **Validate.** Call `check_figures` on each side you will compare so a failed check is not mistaken for a business gap.
+3. **Compare.** Call `get_metrics` for the org's own CRM lead/outcome keys beside its GA4 and Ads keys (only keys `describe_organization` lists). Say which dates every figure is for.
+4. **Locate.** `rank_by` with a comparison so each row carries its change. `get_annotations` and `get_signals` around the days the gap opened. Treat annotations as notes, not proof by themselves.
 5. **Classify.** See classification below. Say "likely" for an inferred cause; say plainly when the numbers do not say why.
 
 Details: `references/classification.md`.

@@ -43,4 +43,4 @@ Example:
 | Traffic / search | `sessions`, `search_clicks`, `organic_capture` |
 | Ads health | `ctr`, `cpc`, `click_to_session`, `ad_cost_difference` |
 
-Placeholders like `{Created}`, `{Won}`, `{site}` in catalog descriptions are product terms the hosted app fills per organization. In the open catalog they mean "the account's word for a created deal / won deal / site".
+Placeholders like `{Created}`, `{Won}`, `{site}` in catalog descriptions mean the account's own words for a created deal, a won deal, and a site.

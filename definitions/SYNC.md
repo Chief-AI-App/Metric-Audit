@@ -2,13 +2,13 @@
 
 ## Problem
 
-Metric Agents' real catalog lives in private `Chief-AI-App/analytics` (`src/analytics/core/metric-catalog.ts`, `deal-metrics.ts`, `google-ads-metrics.ts`, `search-metrics.ts`, …). This public repo ships a **subset** for agents that only have CSV exports or raw connectors. If the two drift, free skills teach the wrong formulas.
+Metric Agents' product metric definitions live in private `Chief-AI-App/analytics`. This public repo ships a **subset** for agents that only have CSV exports or raw connectors. If the two drift, free skills teach the wrong formulas.
 
 ## Recommendation (analytics owns the source of truth)
 
-1. **Generate** the open subset from analytics (a small export of key, label, category, sources, format, formula, description for an allowlisted set of keys), committed here as `definitions/catalog.json`.
-2. **Pin** the analytics commit in `catalog.json` → `analytics_pin.commit`.
-3. **CI in analytics** (proposed; not in this PR): on changes to metric-catalog / deal-metrics / google-ads-metrics / search-metrics, fail if the allowlisted keys' formulas/descriptions disagree with the pinned Metric-Audit `catalog.json` **or** bump the pin and open a Metric-Audit PR with a regenerated file.
+1. **Generate** the open subset from analytics (key, label, category, sources, format, formula, description for an allowlisted set of keys), committed here as `definitions/catalog.json`.
+2. **Pin** the analytics git commit in `catalog.json` → `analytics_pin.commit` (repo + commit + note only; no internal file paths).
+3. **CI in analytics** (proposed; not in this PR): when product metric definitions change, fail if the allowlisted keys' formulas/descriptions disagree with the pinned Metric-Audit `catalog.json`, **or** bump the pin and open a Metric-Audit PR with a regenerated file.
 4. **CI in Metric-Audit** (implemented here): `scripts/check_definitions.py` validates schema, required keys, and formula fingerprints so a bad edit cannot merge quietly.
 
 Preferred long-term: one generated source, two consumers (hosted app + this file). Until generation is automated, treat `catalog.json` as hand-curated from a pinned analytics commit and require the pin note in every catalog PR.

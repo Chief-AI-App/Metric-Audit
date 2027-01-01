@@ -3,9 +3,8 @@
   "version": 1,
   "analytics_pin": {
     "repo": "Chief-AI-App/analytics",
-    "path_hint": "src/analytics/core/metric-catalog.ts (+ deal-metrics.ts, google-ads-metrics.ts, search-metrics.ts)",
     "commit": "5f5c93b0854f0bcf6aadead9163984419443a082",
-    "note": "Hand-curated open subset. Formulas and descriptions copied from the analytics catalog at this commit; no org data."
+    "note": "Hand-curated open subset of Metric Agents metric definitions, aligned with Chief-AI-App/analytics at analytics_pin.commit. No org data."
   },
   "about": "Open sample Metric Agents metric definitions for free skills. Educational and for offline CSV audits. Not an organization's governed source of truth.",
   "metrics": [
