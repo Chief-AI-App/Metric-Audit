@@ -1,6 +1,6 @@
-# Metric Agents free skills
+# metric-agents
 
-> Open-core agent skills for trusting numbers, defining metrics, and reconciling HubSpot with GA4/Ads. MIT. No telemetry by default.
+> Open-core agent skills for trusting numbers, defining metrics, and reconciling HubSpot with GA4/Ads. MIT. No telemetry by default. Repo: https://github.com/MEK-Ventures/metric-agents
 
 metric-audit is the free front door to Metric Agents MCP, the governed revenue truth layer. Without Metric Agents, skills audit raw connectors or CSV exports with `skills/metric-audit/scripts/audit.py` (Python 3, standard library only, no network calls, read-only).
 

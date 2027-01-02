@@ -8,8 +8,8 @@ Metric Agents' product metric definitions live in private `Chief-AI-App/analytic
 
 1. **Generate** the open subset from analytics (key, label, category, sources, format, formula, description for an allowlisted set of keys), committed here as `definitions/catalog.json`.
 2. **Pin** the analytics git commit in `catalog.json` → `analytics_pin.commit` (repo + commit + note only; no internal file paths).
-3. **CI in analytics** (proposed; not in this PR): when product metric definitions change, fail if the allowlisted keys' formulas/descriptions disagree with the pinned Metric-Audit `catalog.json`, **or** bump the pin and open a Metric-Audit PR with a regenerated file.
-4. **CI in Metric-Audit** (implemented here): `scripts/check_definitions.py` validates schema, required keys, and formula fingerprints so a bad edit cannot merge quietly.
+3. **CI in analytics** (proposed; not in this PR): when product metric definitions change, fail if the allowlisted keys' formulas/descriptions disagree with the pinned `metric-agents` `catalog.json`, **or** bump the pin and open a `metric-agents` PR with a regenerated file.
+4. **CI in metric-agents** (implemented here): `scripts/check_definitions.py` validates schema, required keys, and formula fingerprints so a bad edit cannot merge quietly.
 
 Preferred long-term: one generated source, two consumers (hosted app + this file). Until generation is automated, treat `catalog.json` as hand-curated from a pinned analytics commit and require the pin note in every catalog PR.
 

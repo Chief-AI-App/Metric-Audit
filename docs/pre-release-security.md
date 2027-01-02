@@ -34,7 +34,7 @@ None. No committed secrets; no client PII; no real revenue figures; stdlib-only 
 
 ### Low
 
-1. Install docs historically used `Chief-AI-App/metric-audit` vs `Metric-Audit` casing — normalized in README to the real repo name.
+1. Install docs previously used older repo names; public home is now `MEK-Ventures/metric-agents`.
 2. Upgrade CTA prints `https://metricagents.ai` as text only (not a beacon).
 3. No lockfile / dependency tree for the audit script (supply-chain surface is minimal).
 

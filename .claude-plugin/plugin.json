@@ -1,5 +1,5 @@
 {
-  "name": "metric-agents-free",
+  "name": "metric-agents",
   "version": "0.2.0",
   "description": "Metric Agents free skills: trust audits, metric definitions, and HubSpot↔GA4 reconciliation. Open definitions and local checks; hosted gateway optional.",
   "author": {
@@ -7,7 +7,7 @@
     "url": "https://metricagents.ai"
   },
   "homepage": "https://metricagents.ai",
-  "repository": "https://github.com/Chief-AI-App/Metric-Audit",
+  "repository": "https://github.com/MEK-Ventures/metric-agents",
   "license": "MIT",
   "keywords": [
     "metrics",

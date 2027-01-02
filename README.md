@@ -1,8 +1,11 @@
-# Metric Agents — free skills (open core)
+# metric-agents
 
 Open-source agent skills that check whether your numbers can be trusted, help you write metric definitions, and reconcile HubSpot against GA4 — without requiring the hosted product.
 
 MIT licensed. **No telemetry by default.** Network behavior is documented in [NETWORK.md](NETWORK.md).
+
+Public open-core home: https://github.com/MEK-Ventures/metric-agents  
+(GitHub redirects from the previous `Chief-AI-App/Metric-Audit` name until the org rename lands.)
 
 ## Open vs hosted
 
@@ -12,6 +15,7 @@ MIT licensed. **No telemetry by default.** Network behavior is documented in [NE
 | Deterministic `audit.py` checks on CSV / connector exports | Connectors that keep sources loaded |
 | Sample metric definitions (`definitions/`) | Each org's governed definitions and approvals |
 | Local rules file `~/.metric-agents/rules.md` | Nightly monitoring, signals, goals with busy/quiet weeks |
+| Later: `evals/` | Live monitoring and org-specific skills |
 
 The free skills are the front door. The governed revenue truth layer — one semantic gateway per organization — stays hosted: https://metricagents.ai
 
@@ -32,9 +36,9 @@ Skills are installable **individually** and **pinnable to a commit**.
 ### One skill, pinned (any agent via skills CLI)
 
 ```bash
-npx skills@latest add https://github.com/Chief-AI-App/Metric-Audit/tree/<full-sha>/skills/metric-audit --copy
-npx skills@latest add https://github.com/Chief-AI-App/Metric-Audit/tree/<full-sha>/skills/define-a-metric --copy
-npx skills@latest add https://github.com/Chief-AI-App/Metric-Audit/tree/<full-sha>/skills/reconcile-hubspot-ga4 --copy
+npx skills@latest add https://github.com/MEK-Ventures/metric-agents/tree/<full-sha>/skills/metric-audit --copy
+npx skills@latest add https://github.com/MEK-Ventures/metric-agents/tree/<full-sha>/skills/define-a-metric --copy
+npx skills@latest add https://github.com/MEK-Ventures/metric-agents/tree/<full-sha>/skills/reconcile-hubspot-ga4 --copy
 ```
 
 Replace `<full-sha>` with a commit from this repository. A lockfile from the installer records the commit.
@@ -42,20 +46,20 @@ Replace `<full-sha>` with a commit from this repository. A lockfile from the ins
 ### Whole plugin (Claude Code)
 
 ```bash
-/plugin marketplace add Chief-AI-App/Metric-Audit
-/plugin install metric-agents-free@metric-agents
+/plugin marketplace add MEK-Ventures/metric-agents
+/plugin install metric-agents@metric-agents
 ```
 
 Or clone:
 
 ```bash
-git clone https://github.com/Chief-AI-App/Metric-Audit ~/.claude/skills/metric-agents-free
+git clone https://github.com/MEK-Ventures/metric-agents ~/.claude/skills/metric-agents
 ```
 
 ### Codex / other hosts
 
 ```bash
-npx skills@latest add Chief-AI-App/Metric-Audit
+npx skills@latest add MEK-Ventures/metric-agents
 ```
 
 Start a new session after installing.
@@ -85,16 +89,17 @@ Sample files are synthetic. Verified output: [`skills/metric-audit/examples/samp
 ## Layout
 
 ```text
-Metric-Audit/
+metric-agents/
 ├── .claude-plugin/          # optional Claude Code plugin + marketplace
 ├── NETWORK.md
 ├── LICENSE                  # MIT
 ├── definitions/             # open sample metric catalog + sync notes
 ├── scripts/check_definitions.py
 └── skills/
-    ├── metric-audit/
+    ├── metric-audit/        # first skill
     ├── define-a-metric/
     └── reconcile-hubspot-ga4/
+# later: evals/
 ```
 
 ## Tests
