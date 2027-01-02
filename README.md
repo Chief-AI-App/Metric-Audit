@@ -5,7 +5,7 @@ Open-source agent skills that check whether your numbers can be trusted, help yo
 MIT licensed. **No telemetry by default.** Network behavior is documented in [NETWORK.md](NETWORK.md).
 
 Public open-core home: https://github.com/MEK-Ventures/metric-agents  
-(GitHub redirects from the previous `Chief-AI-App/Metric-Audit` name until the org rename lands.)
+(GitHub redirects from the previous `Chief-AI-App/Metric-Audit` name.)
 
 ## Open vs hosted
 
