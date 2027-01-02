@@ -2,7 +2,7 @@
 
 ## Problem
 
-Metric Agents' product metric definitions live in private `Chief-AI-App/analytics`. This public repo ships a **subset** for agents that only have CSV exports or raw connectors. If the two drift, free skills teach the wrong formulas.
+Metric Agents' product metric definitions live in private `MEK-Ventures/analytics`. This public repo ships a **subset** for agents that only have CSV exports or raw connectors. If the two drift, free skills teach the wrong formulas.
 
 ## Recommendation (analytics owns the source of truth)
 

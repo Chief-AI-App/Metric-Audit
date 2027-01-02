@@ -1,6 +1,6 @@
 # Open metric definitions — format
 
-This folder is the **open** sample metric catalog for Metric Agents free skills. It mirrors the *shape* of Metric Agents' product metric definitions (keys, formulas, sources) without any organization's data, terms, or credentials. Alignment is pinned only by `analytics_pin.commit` on `Chief-AI-App/analytics`.
+This folder is the **open** sample metric catalog for Metric Agents free skills. It mirrors the *shape* of Metric Agents' product metric definitions (keys, formulas, sources) without any organization's data, terms, or credentials. Alignment is pinned only by `analytics_pin.commit` on `MEK-Ventures/analytics`.
 
 ## File
 
