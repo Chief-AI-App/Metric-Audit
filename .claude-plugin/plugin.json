@@ -1,10 +1,27 @@
 {
-  "name": "metric-audit",
-  "version": "0.1.0",
-  "description": "Checks whether your HubSpot, GA4, Google Ads and Search Console numbers can be trusted, what moved them, and whether you are on pace.",
-  "author": { "name": "Metric Agents" },
+  "name": "metric-agents",
+  "version": "0.2.0",
+  "description": "Metric Agents free skills: trust audits, metric definitions, and HubSpot↔GA4 reconciliation. Open definitions and local checks; hosted gateway optional.",
+  "author": {
+    "name": "Metric Agents",
+    "url": "https://metricagents.ai"
+  },
   "homepage": "https://metricagents.ai",
-  "repository": "https://github.com/Chief-AI-App/metric-audit",
-  "keywords": ["metrics", "kpi", "revops", "hubspot", "ga4", "google-ads", "search-console"],
-  "license": "MIT"
+  "repository": "https://github.com/MEK-Ventures/metric-agents",
+  "license": "MIT",
+  "keywords": [
+    "metrics",
+    "kpi",
+    "revops",
+    "hubspot",
+    "ga4",
+    "google-ads",
+    "search-console",
+    "reconciliation"
+  ],
+  "skills": [
+    "./skills/metric-audit",
+    "./skills/define-a-metric",
+    "./skills/reconcile-hubspot-ga4"
+  ]
 }

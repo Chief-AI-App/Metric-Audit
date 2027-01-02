@@ -1,0 +1,810 @@
+{
+  "format": "metric-agents.open-catalog",
+  "version": 1,
+  "analytics_pin": {
+    "repo": "Chief-AI-App/analytics",
+    "commit": "5f5c93b0854f0bcf6aadead9163984419443a082",
+    "note": "Hand-curated open subset of Metric Agents metric definitions, aligned with Chief-AI-App/analytics at analytics_pin.commit. No org data."
+  },
+  "about": "Open sample Metric Agents metric definitions for free skills. Educational and for offline CSV audits. Not an organization's governed source of truth.",
+  "metrics": [
+    {
+      "key": "sessions",
+      "label": "Sessions",
+      "category": "traffic",
+      "sources": [
+        "ga4"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "GA4 sessions: a group of a visitor's interactions on the {site} within a time frame. The main measure of how much traffic a {site} gets.",
+      "zero_means": "No sessions recorded for that day in GA4; confirm tracking before treating as a real quiet day."
+    },
+    {
+      "key": "keyEvents",
+      "label": "Key events",
+      "category": "traffic",
+      "sources": [
+        "ga4"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "GA4 key events: the events each property marks as important (GA4's renamed conversions). What counts is set per property.",
+      "zero_means": "No key events recorded that day; may be a real zero or a tag gap."
+    },
+    {
+      "key": "users",
+      "label": "Users",
+      "category": "traffic",
+      "sources": [
+        "ga4"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "GA4 active users over the whole date range, asked of GA4 for exactly these dates.",
+      "zero_means": "No active users in the range for that {site}."
+    },
+    {
+      "key": "search_clicks",
+      "label": "Search clicks",
+      "category": "search",
+      "sources": [
+        "search-console"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Clicks through to a {site} from Google web search results (Search Console). Google reports about two days late.",
+      "zero_means": "No Search Console clicks that day; check Search Console lag before alarming."
+    },
+    {
+      "key": "search_impressions",
+      "label": "Search impressions",
+      "category": "search",
+      "sources": [
+        "search-console"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "How many times a {site} appeared in Google search results, whether or not anyone clicked.",
+      "zero_means": "No impressions reported that day."
+    },
+    {
+      "key": "search_ctr",
+      "label": "Search click-through rate",
+      "category": "search",
+      "sources": [
+        "search-console"
+      ],
+      "format": "percent2",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "Search clicks \u00f7 Search impressions \u00d7 100",
+      "inputs": [
+        "search_clicks",
+        "search_impressions"
+      ],
+      "description": "Of the times a {site} appeared in Google, how often it was clicked.",
+      "zero_means": "Impressions with no clicks, or both sides zero."
+    },
+    {
+      "key": "organic_sessions",
+      "label": "Organic search sessions",
+      "category": "search",
+      "sources": [
+        "ga4"
+      ],
+      "format": "number",
+      "higher_is_better": null,
+      "kind": "base",
+      "formula": null,
+      "description": "GA4 sessions whose default channel group is Organic Search.",
+      "zero_means": "No organic-search sessions that day in GA4."
+    },
+    {
+      "key": "organic_capture",
+      "label": "GA4 organic sessions per Search click",
+      "category": "search",
+      "sources": [
+        "ga4",
+        "search-console"
+      ],
+      "format": "percent1",
+      "higher_is_better": null,
+      "kind": "derived",
+      "formula": "Organic search sessions \u00f7 Search clicks \u00d7 100",
+      "inputs": [
+        "organic_sessions",
+        "search_clicks"
+      ],
+      "description": "How many of the clicks Google reports GA4 recorded as organic sessions. Near 100% means the two agree.",
+      "zero_means": "Search clicks with no organic sessions (tracking/channel filing issue) or both zero."
+    },
+    {
+      "key": "leads",
+      "label": "Leads",
+      "category": "funnel",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Distinct HubSpot contacts with at least one {created} in the period.",
+      "zero_means": "No qualifying contacts that period; not the same as zero deals."
+    },
+    {
+      "key": "new_leads",
+      "label": "New leads",
+      "category": "funnel",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Leads whose first {created} on record falls in the period.",
+      "zero_means": "No first-time contacts in the period."
+    },
+    {
+      "key": "visitor_to_lead_rate",
+      "label": "Visitor-to-lead rate",
+      "category": "funnel",
+      "sources": [
+        "ga4",
+        "hubspot"
+      ],
+      "format": "percent2",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "Leads \u00f7 Users \u00d7 100",
+      "inputs": [
+        "leads",
+        "users"
+      ],
+      "description": "Of the distinct people who visited, how many became a distinct lead.",
+      "zero_means": "Users with no leads, or missing either side."
+    },
+    {
+      "key": "lead_to_customer_rate",
+      "label": "Lead-to-customer rate",
+      "category": "funnel",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "percent1",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "Customers \u00f7 Leads \u00d7 100",
+      "inputs": [
+        "customers",
+        "leads"
+      ],
+      "description": "Of the leads from the period, the share who have booked so far. Matures over about 60 days.",
+      "zero_means": "Leads with no customers yet (common on recent ranges)."
+    },
+    {
+      "key": "customers",
+      "label": "Customers",
+      "category": "funnel",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Leads from the period who have booked so far (at least one {Won}).",
+      "zero_means": "No wins yet among that period's leads."
+    },
+    {
+      "key": "created_count",
+      "label": "{Createds}",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "HubSpot deals created in the period, on create date.",
+      "zero_means": "No deals created that day."
+    },
+    {
+      "key": "won_count",
+      "label": "{Wons}",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Won deals counted by the account's won selection, on close date.",
+      "zero_means": "No wins closed that day under the selection."
+    },
+    {
+      "key": "deals_lost",
+      "label": "Deals lost",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": false,
+      "kind": "base",
+      "formula": null,
+      "description": "Deals that reached Closed Lost in the period, on close date.",
+      "zero_means": "No closed-lost deals that day."
+    },
+    {
+      "key": "deals_no_decision",
+      "label": "Closed, no decision",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": false,
+      "kind": "base",
+      "formula": null,
+      "description": "Deals that reached Closed \u2013 No Decision in the period.",
+      "zero_means": "None closed as no-decision that day."
+    },
+    {
+      "key": "closed_deals",
+      "label": "Deals closed",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": null,
+      "kind": "derived",
+      "formula": "{Wons} + Deals lost + Closed, no decision",
+      "inputs": [
+        "won_count",
+        "deals_lost",
+        "deals_no_decision"
+      ],
+      "description": "Every deal that reached a final stage in the period. The base for win rate.",
+      "zero_means": "No deals finished that period."
+    },
+    {
+      "key": "win_rate",
+      "label": "Win rate",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "percent1",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "{Wons} \u00f7 ({Wons} + Deals lost + Closed, no decision) \u00d7 100",
+      "inputs": [
+        "won_count",
+        "closed_deals"
+      ],
+      "description": "Of the deals that finished in the period, the share that were won. Not the same as {won} rate ({wons} per {created}).",
+      "zero_means": "Closed deals with no wins."
+    },
+    {
+      "key": "won_rate",
+      "label": "{Won} rate",
+      "category": "funnel",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "percent1",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "{Wons} \u00f7 {Createds} \u00d7 100 (same period)",
+      "inputs": [
+        "won_count",
+        "created_count"
+      ],
+      "description": "Pace measure: {Wons} closed in the period for every 100 {createds} created in it. Not a cohort close rate.",
+      "zero_means": "Creates with no wins in the same window (often normal)."
+    },
+    {
+      "key": "cohort_won_rate",
+      "label": "{Created} close rate",
+      "category": "funnel",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "percent1",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "Of the {createds} created in the period, the share that are {Wons} today",
+      "inputs": [
+        "cohort_won_count",
+        "cohort_created_count"
+      ],
+      "description": "True cohort close rate. Recent ranges understate it; judge on ranges older than about 60 days.",
+      "zero_means": "Cohort creates with no wins so far."
+    },
+    {
+      "key": "open_deals",
+      "label": "Open deals",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": null,
+      "kind": "base",
+      "formula": null,
+      "description": "Deals in an open stage right now. A snapshot of today: the date range does not change it.",
+      "zero_means": "Empty open pipeline today."
+    },
+    {
+      "key": "open_value",
+      "label": "Open pipeline value",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "currency",
+      "higher_is_better": null,
+      "kind": "base",
+      "formula": null,
+      "description": "Summed amount on open deals as of today. A deal with no amount counts as 0.",
+      "zero_means": "No open amount (or all amounts blank)."
+    },
+    {
+      "key": "weighted_pipeline",
+      "label": "Weighted pipeline",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "currency",
+      "higher_is_better": null,
+      "kind": "base",
+      "formula": null,
+      "description": "Each open deal's amount times HubSpot stage win probability, summed. As of today.",
+      "zero_means": "Weighted open value is zero."
+    },
+    {
+      "key": "ad_spend",
+      "label": "Ad spend",
+      "category": "advertising",
+      "sources": [
+        "google-ads"
+      ],
+      "format": "currency",
+      "higher_is_better": null,
+      "kind": "base",
+      "formula": null,
+      "description": "Google Ads cost for the dates shown, read through GA4's Ads link. Google only.",
+      "zero_means": "No spend that day (or link missing spend)."
+    },
+    {
+      "key": "ad_clicks",
+      "label": "Ad clicks",
+      "category": "advertising",
+      "sources": [
+        "google-ads"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Google Ads clicks, split across {sites} the same way as spend.",
+      "zero_means": "No ad clicks that day."
+    },
+    {
+      "key": "ctr",
+      "label": "Click-through rate",
+      "category": "advertising",
+      "sources": [
+        "google-ads"
+      ],
+      "format": "percent2",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "Clicks \u00f7 Impressions \u00d7 100",
+      "inputs": [
+        "ad_clicks",
+        "ad_impressions"
+      ],
+      "description": "How often a shown ad is clicked.",
+      "zero_means": "Impressions with no clicks."
+    },
+    {
+      "key": "cpc",
+      "label": "Cost per click",
+      "category": "advertising",
+      "sources": [
+        "google-ads"
+      ],
+      "format": "currency2",
+      "higher_is_better": false,
+      "kind": "derived",
+      "formula": "Ad spend \u00f7 Clicks",
+      "inputs": [
+        "ad_spend",
+        "ad_clicks"
+      ],
+      "description": "What each click costs on average.",
+      "zero_means": "Undefined when clicks are zero."
+    },
+    {
+      "key": "ad_impressions",
+      "label": "Ad impressions",
+      "category": "advertising",
+      "sources": [
+        "google-ads"
+      ],
+      "format": "number",
+      "higher_is_better": null,
+      "kind": "base",
+      "formula": null,
+      "description": "How many times Google Ads showed an ad.",
+      "zero_means": "No impressions that day."
+    },
+    {
+      "key": "paid_leads",
+      "label": "Paid-search leads",
+      "category": "advertising",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Leads with at least one {created} whose HubSpot Original Source is Paid Search.",
+      "zero_means": "No paid-search leads that period."
+    },
+    {
+      "key": "paid_new_leads",
+      "label": "New paid-search leads",
+      "category": "advertising",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Paid-search leads whose first {created} on record is in the period.",
+      "zero_means": "No first-time paid-search leads."
+    },
+    {
+      "key": "cost_per_paid_lead",
+      "label": "Cost per paid-search lead",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "currency2",
+      "higher_is_better": false,
+      "kind": "derived",
+      "formula": "Ad spend \u00f7 Paid-search leads",
+      "inputs": [
+        "ad_spend",
+        "paid_leads"
+      ],
+      "description": "What it costs to bring one lead through paid search. Blended vs Bing: includes Bing leads and Google Ads spend only.",
+      "zero_means": "Undefined when paid_leads is zero."
+    },
+    {
+      "key": "cost_per_new_paid_lead",
+      "label": "Cost per new paid-search lead",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "currency2",
+      "higher_is_better": false,
+      "kind": "derived",
+      "formula": "Ad spend \u00f7 New paid-search leads",
+      "inputs": [
+        "ad_spend",
+        "paid_new_leads"
+      ],
+      "description": "Cost of a new lead from paid search only.",
+      "zero_means": "Undefined when paid_new_leads is zero."
+    },
+    {
+      "key": "cost_per_new_paid_customer",
+      "label": "Cost per new paid-search customer",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "currency",
+      "higher_is_better": false,
+      "kind": "derived",
+      "formula": "Ad spend \u00f7 New paid-search customers",
+      "inputs": [
+        "ad_spend",
+        "paid_new_customers"
+      ],
+      "description": "True acquisition cost (CAC): spend over first-time paid-search leads who then booked. Reads high on recent ranges.",
+      "zero_means": "Undefined when paid_new_customers is zero."
+    },
+    {
+      "key": "paid_new_customers",
+      "label": "New paid-search customers",
+      "category": "advertising",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "New paid-search leads who have booked so far.",
+      "zero_means": "No new paid-search customers yet."
+    },
+    {
+      "key": "paid_won_deals",
+      "label": "Paid-search deals won",
+      "category": "advertising",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "number",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Of the paid-search {createds} created in the period, how many are {Wons} today.",
+      "zero_means": "No cohort wins so far."
+    },
+    {
+      "key": "paid_cac",
+      "label": "Cost per won paid-search deal",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "currency",
+      "higher_is_better": false,
+      "kind": "derived",
+      "formula": "Ad spend \u00f7 Paid-search deals won",
+      "inputs": [
+        "ad_spend",
+        "paid_won_deals"
+      ],
+      "description": "Customer acquisition cost for paid search: spend over the {Wons} the paid-search requests of the same dates have since produced.",
+      "zero_means": "Undefined when paid_won_deals is zero."
+    },
+    {
+      "key": "cost_per_won",
+      "label": "Ad spend per {won}",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "currency",
+      "higher_is_better": false,
+      "kind": "derived",
+      "formula": "Ad spend \u00f7 {Wons} (all {wons}, same period)",
+      "inputs": [
+        "ad_spend",
+        "won_count"
+      ],
+      "description": "Blended acquisition cost. Overstates what an ad-driven {won} costs.",
+      "zero_means": "Undefined when won_count is zero."
+    },
+    {
+      "key": "won_sum_amount_per_ad_dollar",
+      "label": "{Amount} per $1 of ad spend",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "ratio",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "{Amount} \u00f7 Ad spend (blended, same period)",
+      "inputs": [
+        "won_sum_amount",
+        "ad_spend"
+      ],
+      "description": "All {amount} earned in the period over all Google Ads spend. Blended ROAS-style ratio.",
+      "zero_means": "Spend with no won amount, or both zero."
+    },
+    {
+      "key": "won_sum_amount",
+      "label": "{Amount}",
+      "category": "sales",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "currency",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Summed amount on the {wons} counted in the period, on close date.",
+      "zero_means": "Wins with blank/zero amount, or no wins."
+    },
+    {
+      "key": "paid_won_sum_amount_per_ad_dollar",
+      "label": "Paid-search {amount} per $1",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "ratio",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "{Amount} on paid-search {Wons} \u00f7 Ad spend",
+      "inputs": [
+        "paid_won_sum_amount",
+        "ad_spend"
+      ],
+      "description": "Return on ad spend in {amount} from the {wons} paid search actually produced. Still maturing on recent ranges.",
+      "zero_means": "Spend with no paid-search won amount yet."
+    },
+    {
+      "key": "paid_won_sum_amount",
+      "label": "Paid-search {amount} won",
+      "category": "advertising",
+      "sources": [
+        "hubspot"
+      ],
+      "format": "currency",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "The {amount} on paid-search {wons} that the paid-search {createds} of the period have since produced.",
+      "zero_means": "No paid cohort won amount so far."
+    },
+    {
+      "key": "google_ads_cost",
+      "label": "Ad cost (from Google Ads)",
+      "category": "advertising",
+      "sources": [
+        "google-ads"
+      ],
+      "format": "currency",
+      "higher_is_better": null,
+      "kind": "base",
+      "formula": null,
+      "description": "What Google Ads says it charged, read straight from Google Ads (not the GA4 link).",
+      "zero_means": "No Google Ads cost that day."
+    },
+    {
+      "key": "ad_cost_difference",
+      "label": "Gap between Ad cost and Ad spend",
+      "category": "advertising",
+      "sources": [
+        "google-ads"
+      ],
+      "format": "percent1",
+      "higher_is_better": null,
+      "kind": "derived",
+      "formula": "(Ad cost from Google Ads \u2212 Ad spend) \u00f7 Ad spend \u00d7 100",
+      "inputs": [
+        "google_ads_cost",
+        "ad_spend"
+      ],
+      "description": "How far apart the two readings of the same cost are. Close to zero means the GA4 link and Google Ads agree.",
+      "zero_means": "Perfect agreement (or missing inputs)."
+    },
+    {
+      "key": "google_conversions",
+      "label": "Conversions Google counted",
+      "category": "advertising",
+      "sources": [
+        "google-ads"
+      ],
+      "format": "decimal1",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "What Google Ads counts as a conversion. Can differ from HubSpot leads; Google revises it for weeks.",
+      "zero_means": "No Google-counted conversions that day."
+    },
+    {
+      "key": "conversions_per_paid_lead",
+      "label": "Google conversions for each paid-search lead",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "decimal2",
+      "higher_is_better": null,
+      "kind": "derived",
+      "formula": "Conversions Google counted \u00f7 Paid-search leads",
+      "inputs": [
+        "google_conversions",
+        "paid_leads"
+      ],
+      "description": "Near 1 means Google and HubSpot tell the same story for paid search.",
+      "zero_means": "Leads with no Google conversions, or both zero."
+    },
+    {
+      "key": "return_on_traced_ads",
+      "label": "Value won per ad dollar (from a campaign)",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "ratio",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "Value of {wons} from a Google Ads campaign \u00f7 Ad cost from Google Ads",
+      "inputs": [
+        "ad_click_won_value",
+        "google_ads_cost"
+      ],
+      "description": "ROAS that counts only wins tied to a Google Ads campaign. Compare campaigns; do not treat as whole-account return.",
+      "zero_means": "Cost with no traced won value."
+    },
+    {
+      "key": "ad_click_won_value",
+      "label": "Value of {wons} from a Google Ads campaign",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "hubspot"
+      ],
+      "format": "currency",
+      "higher_is_better": true,
+      "kind": "base",
+      "formula": null,
+      "description": "Worth of {wons} tied to a Google Ads campaign (saved click or campaign name on the deal), by close date.",
+      "zero_means": "No campaign-tied wins that day."
+    },
+    {
+      "key": "click_to_session",
+      "label": "Click to session rate",
+      "category": "advertising",
+      "sources": [
+        "google-ads",
+        "ga4"
+      ],
+      "format": "percent1",
+      "higher_is_better": true,
+      "kind": "derived",
+      "formula": "GA4 paid search sessions \u00f7 Google Ads clicks \u00d7 100",
+      "inputs": [
+        "paid_sessions",
+        "ad_clicks"
+      ],
+      "description": "Tracking health check. Well below ~80% points to slow pages, lost tags, or consent drops.",
+      "zero_means": "Clicks with no paid sessions."
+    },
+    {
+      "key": "paid_sessions",
+      "label": "Paid search sessions",
+      "category": "traffic",
+      "sources": [
+        "ga4"
+      ],
+      "format": "number",
+      "higher_is_better": null,
+      "kind": "base",
+      "formula": null,
+      "description": "GA4 sessions whose default channel group is Paid Search.",
+      "zero_means": "No paid-search sessions that day."
+    }
+  ]
+}
